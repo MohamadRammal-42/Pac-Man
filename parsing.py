@@ -2,6 +2,7 @@ import json
 from typing import Any
 import sys
 
+
 class Parsing():
     """Parse and validate the game's configuration file."""
     def __init__(self, path: str) -> None:
@@ -37,7 +38,8 @@ class Parsing():
             "points_per_super_pacgum": 0,
             "points_per_ghost": 0,
             "seed": 0,
-            "level_max_time": 0
+            "level_max_time": 0,
+            "mode": 0
         }
 
         with open(sys.argv[1]) as f:
@@ -56,8 +58,15 @@ class Parsing():
                     keys[key] += 1
                 if key == "highscore_filename":
                     val = val.strip(", \n\"")
-                    if val == "config.json" or not val.endswith(".json") or len(val) < 6:
+                    if (
+                        val == "config.json" or
+                        not val.endswith(".json") or len(val) < 6
+                    ):
                         raise ValueError("Error: Invalid highscore_filename")
+                elif key == "mode":
+                    val = val.strip(", \n\"")
+                    if val.lower() != "easy" and val.lower() != "hard":
+                        raise ValueError("Error: Invalid game mode")
                 else:
                     numeric_value = int(val)
                     if not isinstance(numeric_value, int):
